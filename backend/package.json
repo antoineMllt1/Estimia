@@ -1,7 +1,7 @@
 {
-  "name": "bozoimo-backend",
+  "name": "estimia-backend",
   "version": "1.0.0",
-  "description": "API BozoImo - MeilleursAgents et SeLoger",
+  "description": "API Estimia — DVF, SeLoger, Villes à Vivre, comptes agents",
   "main": "main.js",
   "scripts": {
     "start": "node main.js",

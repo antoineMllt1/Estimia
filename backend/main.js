@@ -44,7 +44,7 @@ app.get('/', (req, res) => {
     return res.sendFile(path.join(distPath, 'index.html'));
   }
   res.json({
-    message: 'Bienvenue sur l\'API BozoImo',
+    message: 'Bienvenue sur l\'API Estimia',
     documentation: '/api'
   });
 });

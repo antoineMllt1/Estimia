@@ -1,5 +1,5 @@
 @echo off
-cd /d "%~dp0"
+cd /d "%~dp0\..\.."
 
 if not exist "frontend\dist\index.html" (
   echo Frontend non construit. Lance setup.bat d'abord.

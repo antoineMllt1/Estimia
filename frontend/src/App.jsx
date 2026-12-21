@@ -83,7 +83,7 @@ export default function App() {
   const [commandOpen, setCommandOpen] = useState(false);
 
   // ── Compte & session ──────────────────────────────────────────────────
-  const [authStatus, setAuthStatus] = useState('checking'); // checking | authenticated | unauthenticated
+  const [authStatus, setAuthStatus] = useState(() => (getToken() ? 'checking' : 'unauthenticated')); // checking | authenticated | unauthenticated
   const [user, setUser] = useState(null);
 
   const loadAccountData = useCallback(async () => {
@@ -98,10 +98,7 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    if (!getToken()) {
-      setAuthStatus('unauthenticated');
-      return;
-    }
+    if (!getToken()) return; // état initial déjà « unauthenticated » sans jeton
     fetchMe()
       .then(async ({ user: me }) => {
         if (cancelled) return;
@@ -297,7 +294,7 @@ export default function App() {
     <div className={`app ${sidebarCollapsed ? 'app-sidebar-collapsed' : ''}`}>
       <aside className="sidebar">
         <div className="sb-logo">
-          <img src="/logo_final-removebg-preview.png" alt="Estimia" className="sb-logo-img" />
+          <img src="/logo.png" alt="Estimia" className="sb-logo-img" />
           <button className="sb-collapse-btn" onClick={() => setSidebarCollapsed(current => !current)} title="Basculer la barre laterale">
             {sidebarCollapsed ? '→' : '←'}
           </button>

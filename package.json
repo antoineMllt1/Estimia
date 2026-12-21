@@ -1,5 +1,5 @@
 {
-  "name": "bozoimo",
+  "name": "estimia",
   "version": "1.0.0",
   "private": true,
   "description": "Estimia — Recherche immobilière intelligente",
@@ -39,11 +39,11 @@
     ],
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }],
-      "icon": "frontend/public/favicon.ico"
+      "icon": "frontend/public/logo.png"
     },
     "mac": {
       "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }],
-      "icon": "frontend/public/favicon.ico",
+      "icon": "frontend/public/logo.png",
       "category": "public.app-category.business"
     },
     "nsis": {

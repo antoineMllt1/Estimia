@@ -9,6 +9,7 @@ export async function exportDossierPdf({
   syntheseNotes = '',
 }) {
   // Strip heavy snapshots — backend doesn't need raw DVF/SeLoger data
+  // eslint-disable-next-line no-unused-vars -- on retire les deux snapshots du payload
   const { dvfSnapshot, selogerSnapshot, ...dossierLight } = dossier;
 
   const response = await fetch('/api/pdf/generate', {

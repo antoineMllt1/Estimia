@@ -453,7 +453,7 @@ export default function DossierView({ dossier, onUpdate, onBack }) {
     } finally {
       setExporting(false);
     }
-  }, [dossier, filtered, metrics, marketEstimate, tab, areaScores, baseAdjustments, analystAdjustments, syntheseNotes]);
+  }, [dossier, filtered, metrics, marketEstimate, tab, areaScores, baseAdjustments, analystAdjustments, syntheseNotes, trend]);
 
   const summaryCards = [
     { label: 'Références retenues', value: filtered.length },
@@ -587,7 +587,6 @@ export default function DossierView({ dossier, onUpdate, onBack }) {
             metrics={metrics}
             areaScores={areaScores}
             trend={trend}
-            filteredRefs={filtered}
             syntheseNotes={syntheseNotes}
             onConfirmPrice={handleConfirm}
           />

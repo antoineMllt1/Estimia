@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { normalizeRefs, applyFilters, computeMetrics, suggestRange, computePrixPivot } from '../utils/edm';
 import { fmtPm2, fmtDate } from '../utils/formatters';
 
@@ -38,7 +38,12 @@ function Histogram({ refs, ppm2Min, ppm2Max }) {
 }
 
 export default function EdmView({ dossier, tauxNego = 0.05, onPivotChange }) {
-  const [filters,     setFilters]     = useState(DEFAULT_FILTERS);
+  const [filters,     setFilters]     = useState(() => {
+    // Plage €/m² par défaut : l'IQR des références du dossier (même règle que le bouton « Suggérer »)
+    const refs = normalizeRefs(dossier.dvfSnapshot, dossier.selogerSnapshot, tauxNego);
+    const range = suggestRange(refs);
+    return range ? { ...DEFAULT_FILTERS, ppm2Min: range.min, ppm2Max: range.max } : DEFAULT_FILTERS;
+  });
   const [temporal,    setTemporal]    = useState(DEFAULT_TEMPORAL);
   const [exclusions,  setExclusions]  = useState({});
   const [sortCol,     setSortCol]     = useState('ppm2');
@@ -48,7 +53,6 @@ export default function EdmView({ dossier, tauxNego = 0.05, onPivotChange }) {
   const [showAll,     setShowAll]     = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [refsOpen,    setRefsOpen]    = useState(false);
-  const [iqrApplied,  setIqrApplied]  = useState(false);
 
   const effectiveTaux = localTaux / 100;
 
@@ -58,20 +62,16 @@ export default function EdmView({ dossier, tauxNego = 0.05, onPivotChange }) {
   }, [dossier.dvfSnapshot, dossier.selogerSnapshot, effectiveTaux, exclusions]);
 
   const suggested  = useMemo(() => suggestRange(allRefs.filter(r => !r.excluded)), [allRefs]);
+  // « Réinitialiser » revient aux filtres par défaut avec la plage IQR courante (comportement historique)
+  const resetFilters = useCallback(() => {
+    setFilters(suggested ? { ...DEFAULT_FILTERS, ppm2Min: suggested.min, ppm2Max: suggested.max } : DEFAULT_FILTERS);
+  }, [suggested]);
   const filtered   = useMemo(() => applyFilters(allRefs, filters), [allRefs, filters]);
   const metrics    = useMemo(
     () => computeMetrics(allRefs, filtered, filters, effectiveTaux, temporal.enabled ? temporal : null),
     [allRefs, filtered, filters, effectiveTaux, temporal]
   );
   const prixPivot  = useMemo(() => metrics ? computePrixPivot(metrics.byType, typoW) : null, [metrics, typoW]);
-
-  // Auto-apply IQR on first load
-  useEffect(() => {
-    if (!iqrApplied && suggested) {
-      setFilters(p => ({ ...p, ppm2Min: suggested.min, ppm2Max: suggested.max }));
-      setIqrApplied(true);
-    }
-  }, [suggested, iqrApplied]);
 
   const sorted = useMemo(() => [...filtered].sort((a, b) => {
     const va = a[sortCol] ?? (sortDir === 'asc' ? Infinity : -Infinity);
@@ -115,8 +115,8 @@ export default function EdmView({ dossier, tauxNego = 0.05, onPivotChange }) {
     return 'ref-in';
   };
 
-  const Th = ({ col, label }) => (
-    <th className="th-sort" onClick={() => sortBy(col)}>
+  const renderTh = (col, label) => (
+    <th key={col} className="th-sort" onClick={() => sortBy(col)}>
       {label}{sortCol === col ? (sortDir === 'asc' ? ' ↑' : ' ↓') : ''}
     </th>
   );
@@ -166,7 +166,7 @@ export default function EdmView({ dossier, tauxNego = 0.05, onPivotChange }) {
           {activeFiltersList.map((f, i) => (
             <span key={i} className="filter-summary-tag">{f}</span>
           ))}
-          <button className="filter-summary-clear" onClick={() => { setFilters(DEFAULT_FILTERS); setIqrApplied(false); }}>
+          <button className="filter-summary-clear" onClick={resetFilters}>
             ✕ Réinitialiser
           </button>
         </div>
@@ -276,7 +276,7 @@ export default function EdmView({ dossier, tauxNego = 0.05, onPivotChange }) {
             </div>
           </div>
           <div className="efp-footer">
-            <button className="efp-reset" onClick={() => { setFilters(DEFAULT_FILTERS); setIqrApplied(false); }}>Réinitialiser les filtres</button>
+            <button className="efp-reset" onClick={resetFilters}>Réinitialiser les filtres</button>
           </div>
         </div>
       )}
@@ -386,15 +386,15 @@ export default function EdmView({ dossier, tauxNego = 0.05, onPivotChange }) {
             <table className="data-table">
               <thead>
                 <tr>
-                  <Th col="source" label="Source" />
+                  {renderTh('source', 'Source')}
                   <th>Adresse</th>
-                  <Th col="date"  label="Date" />
-                  <Th col="type"  label="Type" />
-                  <Th col="area"  label="m²" />
-                  <Th col="floor" label="Ét." />
-                  <Th col="dpe"   label="DPE" />
-                  <Th col="price" label="Prix €" />
-                  <Th col="ppm2"  label="€/m²" />
+                  {renderTh('date', 'Date')}
+                  {renderTh('type', 'Type')}
+                  {renderTh('area', 'm²')}
+                  {renderTh('floor', 'Ét.')}
+                  {renderTh('dpe', 'DPE')}
+                  {renderTh('price', 'Prix €')}
+                  {renderTh('ppm2', '€/m²')}
                   <th title="Cocher pour exclure de l'analyse">Excl.</th>
                 </tr>
               </thead>

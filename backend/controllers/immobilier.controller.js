@@ -181,7 +181,7 @@ exports.geocodeAddress = async (req, res) => {
 exports.healthCheck = (req, res) => {
   res.json({
     status: 'OK',
-    message: 'API BozoImo opérationnelle',
+    message: 'API Estimia opérationnelle',
     timestamp: new Date().toISOString()
   });
 };

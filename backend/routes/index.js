@@ -24,7 +24,7 @@ router.use('/dossiers', dossiersRoutes);
 // Route racine de l'API
 router.get('/', (req, res) => {
   res.json({
-    message: 'Bienvenue sur l\'API BozoImo',
+    message: 'Bienvenue sur l\'API Estimia',
     version: '1.0.0',
     routes: {
       enrich: {

@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" role="img" aria-labelledby="t d" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title id="t">Architecture d'Estimia</title>
+  <desc id="d">Schéma : quatre sources de données (ventes DVF, annonces SeLoger, profils Villes à Vivre, OpenStreetMap) sont lues par une API Express, qui alimente le poste de travail React (carte, tri des références, estimation, synthèse) et produit un rapport PDF ; les comptes et dossiers vivent dans Postgres.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#8b9dc3"/>
+    </marker>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2340"/>
+      <stop offset="1" stop-color="#141929"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .lbl { font-size: 12px; font-weight: 700; fill: #9ca3af; letter-spacing: 1.4px; }
+    .box { fill: #ffffff; stroke: #d1d5db; }
+    .dark { fill: url(#panel); stroke: #4a5a8a; }
+    .title { font-size: 15px; font-weight: 700; fill: #111827; }
+    .sub { font-size: 12px; fill: #4b5563; }
+    .wt { fill: #ffffff; }
+    .ws { fill: #c7cde0; }
+    .flow { fill: none; stroke: #8b9dc3; stroke-width: 2; marker-end: url(#arrow); }
+    .dash { stroke-dasharray: 5 4; }
+  </style>
+
+  <rect width="1280" height="420" rx="18" fill="#f3f4f8"/>
+
+  <!-- Colonne 1 : sources -->
+  <text x="60" y="52" class="lbl">SOURCES PUBLIQUES</text>
+  <g transform="translate(60 68)">
+    <rect width="240" height="64" rx="12" class="box"/>
+    <circle cx="26" cy="32" r="8" fill="#4a5a8a"/>
+    <text x="48" y="28" class="title">Ventes DVF</text>
+    <text x="48" y="48" class="sub">via meilleursagents.com · ventes réelles</text>
+  </g>
+  <g transform="translate(60 144)">
+    <rect width="240" height="64" rx="12" class="box"/>
+    <circle cx="26" cy="32" r="8" fill="#8b9dc3"/>
+    <text x="48" y="28" class="title">Annonces SeLoger</text>
+    <text x="48" y="48" class="sub">biens en vente autour de l'adresse</text>
+  </g>
+  <g transform="translate(60 220)">
+    <rect width="240" height="64" rx="12" class="box"/>
+    <circle cx="26" cy="32" r="8" fill="#34d399"/>
+    <text x="48" y="28" class="title">Villes à Vivre</text>
+    <text x="48" y="48" class="sub">profil de la commune, scores, services</text>
+  </g>
+  <g transform="translate(60 296)">
+    <rect width="240" height="64" rx="12" class="box"/>
+    <circle cx="26" cy="32" r="8" fill="#f59e0b"/>
+    <text x="48" y="28" class="title">OpenStreetMap</text>
+    <text x="48" y="48" class="sub">géocodage, commerces, transports</text>
+  </g>
+
+  <!-- Flèches sources -> API -->
+  <path class="flow" d="M300 100 C 340 100, 340 190, 380 190"/>
+  <path class="flow" d="M300 176 C 340 176, 340 190, 380 190"/>
+  <path class="flow" d="M300 252 C 340 252, 340 206, 380 206"/>
+  <path class="flow" d="M300 328 C 340 328, 340 206, 380 206"/>
+
+  <!-- Colonne 2 : API -->
+  <text x="380" y="52" class="lbl">BACKEND · NODE / EXPRESS</text>
+  <g transform="translate(380 68)">
+    <rect width="250" height="292" rx="14" class="dark"/>
+    <text x="24" y="40" class="title wt">API /api</text>
+    <text x="24" y="62" class="sub ws">Hébergée sur Railway</text>
+    <g class="sub ws" font-size="13">
+      <text x="24" y="104">/immobilier · DVF, géocodage</text>
+      <text x="24" y="130">/seloger · recherche, comptage</text>
+      <text x="24" y="156">/villesavivre · profil commune</text>
+      <text x="24" y="182">/enrich · quartier et distances</text>
+      <text x="24" y="208">/claude · synthèse rédigée</text>
+      <text x="24" y="234">/pdf · rapport client</text>
+      <text x="24" y="260">/auth · /dossiers · comptes agents</text>
+    </g>
+  </g>
+
+  <!-- API <-> Postgres -->
+  <path class="flow dash" d="M505 360 L505 392"/>
+  <g transform="translate(400 380)">
+    <rect width="210" height="32" rx="8" class="box"/>
+    <text x="105" y="21" text-anchor="middle" class="sub" font-weight="700">Postgres · comptes, dossiers</text>
+  </g>
+
+  <!-- Flèche API -> front -->
+  <path class="flow" d="M630 214 L 700 214"/>
+  <text x="665" y="204" text-anchor="middle" class="sub" font-size="11">JSON</text>
+
+  <!-- Colonne 3 : poste de travail -->
+  <text x="700" y="52" class="lbl">POSTE DE TRAVAIL · REACT / VITE</text>
+  <g transform="translate(700 68)">
+    <rect width="330" height="292" rx="14" class="box"/>
+    <text x="24" y="40" class="title">Un dossier par bien</text>
+    <text x="24" y="62" class="sub">Hébergé sur Vercel · aussi en appli Electron</text>
+    <g transform="translate(24 84)">
+      <rect width="134" height="52" rx="10" fill="#edf0f7"/>
+      <text x="12" y="22" class="title" font-size="13">Carte</text>
+      <text x="12" y="40" class="sub" font-size="11">références géolocalisées</text>
+    </g>
+    <g transform="translate(172 84)">
+      <rect width="134" height="52" rx="10" fill="#edf0f7"/>
+      <text x="12" y="22" class="title" font-size="13">Analyste</text>
+      <text x="12" y="40" class="sub" font-size="11">tri, filtres IQR, exclusions</text>
+    </g>
+    <g transform="translate(24 148)">
+      <rect width="134" height="52" rx="10" fill="#edf0f7"/>
+      <text x="12" y="22" class="title" font-size="13">Estimation</text>
+      <text x="12" y="40" class="sub" font-size="11">prix pivot, ajustements</text>
+    </g>
+    <g transform="translate(172 148)">
+      <rect width="134" height="52" rx="10" fill="#edf0f7"/>
+      <text x="12" y="22" class="title" font-size="13">Quartier</text>
+      <text x="12" y="40" class="sub" font-size="11">scores, tendance, radar</text>
+    </g>
+    <g transform="translate(24 212)">
+      <rect width="134" height="52" rx="10" fill="#edf0f7"/>
+      <text x="12" y="22" class="title" font-size="13">Synthèse</text>
+      <text x="12" y="40" class="sub" font-size="11">notes relues par Claude</text>
+    </g>
+    <g transform="translate(172 212)">
+      <rect width="134" height="52" rx="10" fill="#edf0f7"/>
+      <text x="12" y="22" class="title" font-size="13">Lots (GDP)</text>
+      <text x="12" y="40" class="sub" font-size="11">immeuble, grille de prix</text>
+    </g>
+  </g>
+
+  <!-- Flèche front -> livrable -->
+  <path class="flow" d="M1030 214 L 1090 214"/>
+
+  <!-- Colonne 4 : livrable -->
+  <text x="1090" y="52" class="lbl">LIVRABLE</text>
+  <g transform="translate(1090 140)">
+    <rect width="130" height="150" rx="14" fill="#ecfdf5" stroke="#a7f3d0"/>
+    <rect x="37" y="26" width="56" height="70" rx="6" fill="#ffffff" stroke="#059669"/>
+    <rect x="47" y="40" width="36" height="5" rx="2" fill="#059669"/>
+    <rect x="47" y="52" width="28" height="4" rx="2" fill="#a7f3d0"/>
+    <rect x="47" y="62" width="34" height="4" rx="2" fill="#a7f3d0"/>
+    <rect x="47" y="72" width="22" height="4" rx="2" fill="#a7f3d0"/>
+    <text x="65" y="122" text-anchor="middle" class="title" font-size="14" fill="#065f46">Rapport PDF</text>
+    <text x="65" y="139" text-anchor="middle" class="sub" font-size="11">prix justifié, sources</text>
+  </g>
+</svg>

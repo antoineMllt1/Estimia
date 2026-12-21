@@ -128,15 +128,15 @@ function AiSynthesisPreview({ syntheseNotes, propertyContext }) {
   const prevNotes = useRef('');
 
   useEffect(() => {
-    if (!syntheseNotes?.trim()) {
-      setStatus('idle');
-      setResult('');
-      return;
-    }
     // Debounce — only call after user stops typing for 1.5s
     const timer = setTimeout(async () => {
       if (syntheseNotes === prevNotes.current) return;
       prevNotes.current = syntheseNotes;
+      if (!syntheseNotes?.trim()) {
+        setStatus('idle');
+        setResult('');
+        return;
+      }
       setStatus('loading');
       try {
         const text = await callClaudeApi(syntheseNotes, propertyContext);
@@ -188,7 +188,6 @@ export default function SyntheseView({
   metrics,
   areaScores,
   trend,
-  filteredRefs,
   syntheseNotes,
   onConfirmPrice,
 }) {

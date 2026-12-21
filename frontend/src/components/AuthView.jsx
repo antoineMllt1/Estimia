@@ -30,7 +30,7 @@ export default function AuthView({ onAuthenticated }) {
   return (
     <div className="auth-view">
       <div className="auth-card">
-        <img src="/logo_final-removebg-preview.png" alt="Estimia" className="auth-logo" />
+        <img src="/logo.png" alt="Estimia" className="auth-logo" />
         <h2 className="form-title">{mode === 'login' ? 'Connexion' : 'Créer un compte'}</h2>
         <p className="form-sub">
           {mode === 'login'
